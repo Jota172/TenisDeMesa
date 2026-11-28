@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Torneio de Tênis de Mesa</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f27;--mu:#6b7280;--bd:#e3e6eb;--ac:#e8590c;--acx:#fff;--ok:#2b8a3e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--tx:#eef0f3;--mu:#9aa3b0;--bd:#2c323c;--ac:#ff8a4c;--acx:#1a1a1a;--ok:#69db7c}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--tx:#eef0f3;--mu:#9aa3b0;--bd:#2c323c;--ac:#ff8a4c;--acx:#1a1a1a;--ok:#69db7c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0 14px}
+nav{display:flex;gap:6px;margin-bottom:14px}
+nav button{flex:1;padding:10px 6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;width:100%}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
+.btn{background:var(--ac);color:var(--acx);border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1;min-width:120px}
+.g{display:grid;grid-template-columns:1fr 52px 14px 52px 1fr 30px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.g:last-child{border:0}
+.g input{text-align:center;padding:6px 2px}
+.g .a{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.g .b{font-weight:600;overflow-wrap:anywhere}
+.g .x{color:var(--mu);text-align:center}
+.g .w{color:var(--ok)}
+.del{background:none;border:0;color:var(--mu);font-size:1.1rem;cursor:pointer}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--bd)}
+th{color:var(--mu);font-size:.8rem;font-weight:600}
+td.n{text-align:left;font-weight:600}
+tr.p1 td{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.mu{color:var(--mu);font-size:.9rem}
+.hide{display:none}
+.br{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px}
+.rd{display:flex;flex-direction:column;min-width:200px}
+.rd h3{font-size:.85rem;color:var(--mu);margin:0 0 8px;text-align:center}
+.rm{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
+.m{border:1px solid var(--bd);border-radius:10px;background:var(--bg);overflow:hidden}
+.m>div{display:flex;gap:6px;align-items:center;padding:6px 8px}
+.m>div+div{border-top:1px solid var(--bd)}
+.m span{flex:1;overflow-wrap:anywhere;font-weight:600}
+.m .tbd{color:var(--mu);font-weight:400}
+.m .w{color:var(--ok)}
+.m input{width:48px;padding:4px;text-align:center}
+.champ{text-align:center;font-weight:700;font-size:1.1rem;margin-bottom:12px;color:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<h1>🏓 Torneio de Tênis de Mesa</h1>
+<nav>
+  <button data-t="p" class="on">1. Participantes</button>
+  <button data-t="j">2. Jogos</button>
+  <button data-t="c">3. Chaveamento</button>
+</nav>
+
+<section id="p" class="card">
+  <label for="qtd">Quantidade de participantes</label>
+  <select id="qtd"></select>
+  <div class="names" id="names"></div>
+  <p class="mu">Os nomes são salvos automaticamente.</p>
+</section>
+
+<section id="j" class="hide">
+  <div class="card">
+    <label>Adicionar jogo</label>
+    <div class="row">
+      <div><select id="sa"></select></div>
+      <div><select id="sb"></select></div>
+      <button class="btn" id="add">Adicionar</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sec" id="gen">Gerar todos contra todos</button>
+      <button class="btn sec" id="clr">Limpar jogos</button>
+    </div>
+    <p class="mu" style="margin-bottom:0">Informe o placar em sets (ex.: 3 x 1). Jogo sem placar fica pendente.</p>
+  </div>
+  <div class="card" id="glist"></div>
+</section>
+
+<section id="c" class="hide">
+  <div class="card">
+    <label>Gerar chaveamento (mata-mata)</label>
+    <div class="row">
+      <button class="btn" data-m="l">Ordem da lista</button>
+      <button class="btn sec" data-m="r">Sortear</button>
+      <button class="btn sec" data-m="c">Pela classificação dos jogos</button>
+    </div>
+    <p class="mu" style="margin-bottom:0">Quem está em primeiro enfrenta o último. Se o número de participantes não for potência de 2, os melhores colocados folgam na 1ª rodada. Preencha o placar em sets e o vencedor avança sozinho.</p>
+  </div>
+  <div class="card"><div id="champ"></div><div id="brk" class="br"></div></div>
+</section>
+</main>
+
+<script>
+var S={n:8,names:[],games:[]},KEY="torneio-tm";
+try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function nm(i){return (S.names[i]||"").trim()||("Jogador "+(i+1))}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var q=$("qtd");
+for(var i=2;i<=32;i++)q.innerHTML+='<option value="'+i+'">'+i+'</option>';
+q.value=S.n;
+q.onchange=function(){S.n=+q.value;S.br=null;S.games=S.games.filter(function(g){return g.a<S.n&&g.b<S.n});save();all()};
+
+function drawNames(){
+  var h="";
+  for(var i=0;i<S.n;i++)h+='<input data-i="'+i+'" placeholder="Jogador '+(i+1)+'" value="'+esc(S.names[i]||"")+'" aria-label="Nome do jogador '+(i+1)+'">';
+  $("names").innerHTML=h;
+  $("names").oninput=function(e){S.names[+e.target.dataset.i]=e.target.value;save();selects();list();table()};
+}
+function selects(){
+  var o="";
+  for(var i=0;i<S.n;i++)o+='<option value="'+i+'">'+esc(nm(i))+'</option>';
+  var a=$("sa").value,b=$("sb").value;
+  $("sa").innerHTML=o;$("sb").innerHTML=o;
+  $("sa").value=a||0;$("sb").value=b||(S.n>1?1:0);
+}
+function list(){
+  var h="";
+  S.games.forEach(function(g,k){
+    var done=g.sa!==null&&g.sb!==null,wa=done&&g.sa>g.sb,wb=done&&g.sb>g.sa;
+    h+='<div class="g"><span class="a '+(wa?"w":"")+'">'+esc(nm(g.a))+'</span>'+
+    '<input type="number" min="0" inputmode="numeric" data-k="'+k+'" data-s="sa" value="'+(g.sa===null?"":g.sa)+'">'+
+    '<span class="x">x</span>'+
+    '<input type="number" min="0" inputmode="numeric" data-k="'+k+'" data-s="sb" value="'+(g.sb===null?"":g.sb)+'">'+
+    '<span class="b '+(wb?"w":"")+'">'+esc(nm(g.b))+'</span>'+
+    '<button class="del" data-d="'+k+'" aria-label="Remover jogo">✕</button></div>';
+  });
+  $("glist").innerHTML=h||'<span class="mu">Nenhum jogo ainda. Adicione um jogo ou gere todos contra todos.</span>';
+}
+$("glist").oninput=function(e){
+  var t=e.target;if(t.dataset.k===undefined)return;
+  S.games[+t.dataset.k][t.dataset.s]=t.value===""?null:Math.max(0,parseInt(t.value,10));
+  save();table();
+};
+$("glist").onchange=function(e){if(e.target.dataset.k!==undefined)list()};
+$("glist").onclick=function(e){
+  if(e.target.dataset.d===undefined)return;
+  S.games.splice(+e.target.dataset.d,1);save();list();table();
+};
+function has(a,b){return S.games.some(function(g){return (g.a==a&&g.b==b)||(g.a==b&&g.b==a)})}
+$("add").onclick=function(){
+  var a=+$("sa").value,b=+$("sb").value;
+  if(a===b){alert("Escolha dois jogadores diferentes.");return}
+  S.games.push({a:a,b:b,sa:null,sb:null});save();list();
+};
+$("gen").onclick=function(){
+  for(var a=0;a<S.n;a++)for(var b=a+1;b<S.n;b++)if(!has(a,b))S.games.push({a:a,b:b,sa:null,sb:null});
+  save();list();table();
+};
+$("clr").onclick=function(){if(confirm("Apagar todos os jogos?")){S.games=[];save();list();table()}};
+
+function table(){bracket()}
+function rank(){
+  var t=[];
+  for(var i=0;i<S.n;i++)t.push({i:i,j:0,v:0,d:0,sp:0,sc:0,pt:0});
+  S.games.forEach(function(g){
+    if(g.sa===null||g.sb===null||g.sa===g.sb||g.a>=S.n||g.b>=S.n)return;
+    var A=t[g.a],B=t[g.b];
+    A.j++;B.j++;A.sp+=g.sa;A.sc+=g.sb;B.sp+=g.sb;B.sc+=g.sa;
+    var w=g.sa>g.sb?A:B,l=w===A?B:A;
+    w.v++;w.pt+=2;l.d++;l.pt+=1;
+  });
+  t.sort(function(x,y){return y.pt-x.pt||(y.sp-y.sc)-(x.sp-x.sc)||y.sp-x.sp||x.i-y.i});
+  var h="<tr><th>#</th><th style='text-align:left'>Jogador</th><th>J</th><th>V</th><th>D</th><th>Sets</th><th>Saldo</th><th>Pts</th></tr>";
+  t.forEach(function(r,k){
+    var s=r.sp-r.sc;
+    h+="<tr"+(k===0&&r.j>0?' class="p1"':"")+"><td>"+(k+1)+"</td><td class='n'>"+esc(nm(r.i))+"</td><td>"+r.j+"</td><td>"+r.v+"</td><td>"+r.d+"</td><td>"+r.sp+":"+r.sc+"</td><td>"+(s>0?"+":"")+s+"</td><td><b>"+r.pt+"</b></td></tr>";
+  });
+  return t.map(function(r){return r.i});
+}
+function seedOrder(P){var o=[1];for(var s=1;s<P;s*=2){var n=[];o.forEach(function(x){n.push(x,2*s+1-x)});o=n}return o}
+function gen(m){
+  if(S.br&&!confirm("Substituir o chaveamento atual e seus resultados?"))return;
+  var ids=[];for(var i=0;i<S.n;i++)ids.push(i);
+  if(m==="r")ids.sort(function(){return Math.random()-.5});
+  if(m==="c")ids=rank();
+  S.br={order:ids,res:{}};save();bracket();
+}
+$("c").onclick=function(e){if(e.target.dataset.m)gen(e.target.dataset.m)};
+function bracket(){
+  var el=$("brk");
+  if(!S.br){el.innerHTML='<span class="mu">Escolha acima como montar o chaveamento.</span>';return}
+  var n=S.n,P=1;while(P<n)P*=2;
+  var cur=seedOrder(P).map(function(s){return s<=n?S.br.order[s-1]:-1});
+  var total=Math.round(Math.log(P)/Math.log(2)),r=0,h="",names=[null,"Final","Semifinal","Quartas de final","Oitavas de final"];
+  while(cur.length>1){
+    var next=[],ms="";
+    for(var m=0;m<cur.length;m+=2){
+      var a=cur[m],b=cur[m+1],k=r+"-"+(m/2),sc=S.br.res[k]||[null,null],w=null;
+      var play=a!==null&&b!==null&&a!==-1&&b!==-1;
+      if(a===-1)w=b;else if(b===-1)w=a;
+      else if(play&&sc[0]!==null&&sc[1]!==null&&sc[0]!==sc[1])w=sc[0]>sc[1]?a:b;
+      next.push(w);
+      var pl=[a,b].map(function(x,i){
+        var t=x===null?"A definir":x===-1?"Folga":esc(nm(x));
+        return '<div><span class="'+(x===null||x===-1?"tbd":(w===x?"w":""))+'">'+t+'</span>'+(play?'<input type="number" min="0" inputmode="numeric" data-k="'+k+'" data-s="'+i+'" value="'+(sc[i]===null?"":sc[i])+'">':"")+'</div>';
+      }).join("");
+      ms+='<div class="m">'+pl+'</div>';
+    }
+    var left=total-r;
+    h+='<div class="rd"><h3>'+(names[left]||"Rodada "+(r+1))+'</h3><div class="rm">'+ms+'</div></div>';
+    cur=next;r++;
+  }
+  var c=cur[0];
+  $("champ").innerHTML=c!==null&&c!==undefined&&c>=0?'<div class="champ">🏆 Campeão: '+esc(nm(c))+'</div>':"";
+  el.innerHTML=h;
+}
+$("brk").onchange=function(e){
+  var t=e.target;if(t.dataset.k===undefined)return;
+  var k=t.dataset.k;S.br.res[k]=S.br.res[k]||[null,null];
+  S.br.res[k][+t.dataset.s]=t.value===""?null:Math.max(0,parseInt(t.value,10));
+  save();bracket();
+};
+function all(){drawNames();selects();list();table()}
+document.querySelector("nav").onclick=function(e){
+  var t=e.target.dataset.t;if(!t)return;
+  ["p","j","c"].forEach(function(id){$(id).classList.toggle("hide",id!==t)});
+  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});
+  if(t==="c")bracket();
+};
+all();
+</script>
+</body>
+</html>
